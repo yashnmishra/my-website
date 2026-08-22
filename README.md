@@ -112,9 +112,4 @@ Type any command in the bottom prompt and press `Enter`:
 - [`COMMANDS.txt`](file:///Users/Yash_Mishra/Developer/project/my-resume/COMMANDS.txt): Complete developer cheat sheet for commands, scripts, and navigation.
 - [`INFRASTRUCTURE.md`](file:///Users/Yash_Mishra/Developer/project/my-resume/INFRASTRUCTURE.md): Technical architecture guide detailing the client-side SPA setup, component breakdown, and hosting choices.
 
----
 
-## 📝 License & Credits
-
-© 2026 Yash Navin Mishra. All rights reserved.  
-Built with Python mindset, AI curiosity, and terminal craftsmanship.
