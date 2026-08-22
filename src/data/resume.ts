@@ -15,6 +15,7 @@ export interface ProjectItem {
   slug: string;
   title: string;
   category: string;
+  githubUrl?: string;
   stack: string[];
   description: string;
   features: string[];
@@ -133,6 +134,7 @@ export const resumeData: ResumeData = {
       slug: "delta-sense-ai",
       title: "DeltaSense AI",
       category: "Full-Stack Repository Analysis Application",
+      githubUrl: "https://github.com/yashnmishra/deltasense_python.git",
       stack: ["Python", "Gemini API", "Docker"],
       status: "COMPLETED",
       description: "A full-stack application enabling users to add Git repositories, compare branches and commits, and generate AI-assisted summaries of code changes.",

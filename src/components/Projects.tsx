@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { resumeData, type ProjectItem } from '../data/resume';
-import { Folder, Terminal, ChevronRight, Layers } from 'lucide-react';
+import { Folder, Terminal, ChevronRight, Layers, ExternalLink } from 'lucide-react';
 
 
 export const Projects: React.FC = () => {
@@ -23,7 +23,7 @@ export const Projects: React.FC = () => {
             <span>Featured AI & Software Repositories</span>
           </h2>
           <span className="text-xs text-[#FFCC66] border border-[#FFCC66]/30 bg-[#FFCC66]/10 px-2.5 py-0.5 rounded">
-            COUNT: 2 REPOS
+            COUNT: {resumeData.projects.length} REPOS
           </span>
         </div>
 
@@ -56,8 +56,20 @@ export const Projects: React.FC = () => {
                     </span>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-bold text-[#E6E6E6] mb-1">
-                    {project.title}
+                  <h3 className="text-base sm:text-lg font-bold text-[#E6E6E6] mb-1 flex items-center justify-between">
+                    <span>{project.title}</span>
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-xs text-[#8AFF80] hover:underline flex items-center gap-1 bg-[#8AFF80]/10 border border-[#5FAF5F]/40 px-2 py-0.5 rounded"
+                      >
+                        <ExternalLink size={12} />
+                        <span>GitHub</span>
+                      </a>
+                    )}
                   </h3>
 
                   <div className="text-xs text-[#777777] mb-3">{project.category}</div>
@@ -105,6 +117,11 @@ export const Projects: React.FC = () => {
                     <div>$ git status</div>
                     <div className="text-[#777777]">Loading repository manifest...</div>
                     <div className="text-[#FFCC66]">[STATUS] {selectedProject.status}</div>
+                    {selectedProject.githubUrl && (
+                      <div className="pt-1 text-[11px] text-[#8AFF80] truncate">
+                        $ git remote origin: {selectedProject.githubUrl}
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -126,6 +143,20 @@ export const Projects: React.FC = () => {
                     <div className="pt-2 border-t border-[#2A2A2A] flex items-center justify-between text-xs">
                       <span className="text-[#777777]">ML MODEL:</span>
                       <span className="text-[#8AFF80] font-bold">{selectedProject.model}</span>
+                    </div>
+                  )}
+
+                  {selectedProject.githubUrl && (
+                    <div className="pt-3 border-t border-[#2A2A2A]">
+                      <a
+                        href={selectedProject.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-2 w-full py-2 bg-[#8AFF80]/10 hover:bg-[#8AFF80]/20 border border-[#5FAF5F] text-[#8AFF80] font-bold rounded transition-colors text-xs"
+                      >
+                        <ExternalLink size={14} />
+                        <span>OPEN REPOSITORY ON GITHUB</span>
+                      </a>
                     </div>
                   )}
                 </div>

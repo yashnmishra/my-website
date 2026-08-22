@@ -12,6 +12,22 @@ export const ContactSection: React.FC = () => {
 
     setStatus('transmitting');
     setTimeout(() => {
+      const newMessage = {
+        id: Date.now(),
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+        timestamp: new Date().toLocaleString()
+      };
+      try {
+        const existing = JSON.parse(localStorage.getItem('portfolio_sent_messages') || '[]');
+        existing.push(newMessage);
+        localStorage.setItem('portfolio_sent_messages', JSON.stringify(existing));
+        console.log('📬 [contact.sh] Message transmitted & saved to localStorage:', newMessage);
+        window.dispatchEvent(new CustomEvent('portfolio-message-sent', { detail: newMessage }));
+      } catch (err) {
+        console.error('Error saving sent message:', err);
+      }
       setStatus('success');
     }, 1200);
   };

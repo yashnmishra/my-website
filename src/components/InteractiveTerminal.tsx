@@ -30,6 +30,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
             <span>• <strong className="text-[#FFCC66]">education</strong></span>
             <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
             <span>• <strong className="text-[#FFCC66]">contact</strong></span>
+            <span>• <strong className="text-[#FFCC66]">messages</strong></span>
             <span>• <strong className="text-[#FFCC66]">resume</strong></span>
             <span>• <strong className="text-[#8AFF80]">portrait</strong></span>
             <span>• <strong className="text-[#8AFF80]">crt</strong></span>
@@ -70,6 +71,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
               <span>• <strong className="text-[#FFCC66]">education</strong></span>
               <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
               <span>• <strong className="text-[#FFCC66]">contact</strong></span>
+              <span>• <strong className="text-[#FFCC66]">messages</strong></span>
               <span>• <strong className="text-[#FFCC66]">resume</strong></span>
               <span>• <strong className="text-[#8AFF80]">portrait</strong></span>
               <span>• <strong className="text-[#8AFF80]">crt</strong></span>
@@ -107,6 +109,38 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
         scrollToSection('contact');
         output = <span className="text-[#8AFF80]">Opening Contact Shell...</span>;
         break;
+      case 'messages':
+      case 'sent-messages': {
+        try {
+          const stored = JSON.parse(localStorage.getItem('portfolio_sent_messages') || '[]');
+          if (stored.length === 0) {
+            output = (
+              <div className="space-y-1 text-xs font-mono">
+                <div className="text-[#FFCC66]">[CONTACT_LOGS] No messages sent yet in this session store.</div>
+                <div className="text-[#777777]">Submit a message using <strong className="text-[#8AFF80]">./contact.sh</strong> or <strong className="text-[#8AFF80]">$ send_message</strong> above.</div>
+              </div>
+            );
+          } else {
+            output = (
+              <div className="space-y-2 text-xs font-mono">
+                <div className="text-[#8AFF80] font-bold">[SENT_MESSAGES_LOG] ({stored.length} messages found in localStorage):</div>
+                {stored.map((msg: { id: number; name: string; email: string; message: string; timestamp: string }, idx: number) => (
+                  <div key={msg.id || idx} className="bg-[#080808] p-2 rounded border border-[#2A2A2A] space-y-1">
+                    <div className="flex items-center justify-between text-[#FFCC66]">
+                      <span>#{idx + 1} FROM: {msg.name} ({msg.email})</span>
+                      <span className="text-[10px] text-[#777777]">{msg.timestamp}</span>
+                    </div>
+                    <div className="text-[#E6E6E6] whitespace-pre-wrap pl-2 border-l border-[#5FAF5F]/40">{msg.message}</div>
+                  </div>
+                ))}
+              </div>
+            );
+          }
+        } catch {
+          output = <span className="text-[#FF6B6B]">Error retrieving message logs from localStorage.</span>;
+        }
+        break;
+      }
       case 'resume': {
         const link = document.createElement('a');
         link.href = resumePdf;
