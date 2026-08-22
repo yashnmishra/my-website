@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal as TerminalIcon, CornerDownLeft, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
+import resumePdf from '../../assets/2026-resume.pdf';
 
 interface InteractiveTerminalProps {
   onToggleCRT: () => void;
@@ -30,6 +31,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
             <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
             <span>• <strong className="text-[#FFCC66]">contact</strong></span>
             <span>• <strong className="text-[#FFCC66]">resume</strong></span>
+            <span>• <strong className="text-[#8AFF80]">portrait</strong></span>
             <span>• <strong className="text-[#8AFF80]">crt</strong></span>
             <span>• <strong className="text-[#8AFF80]">whoami</strong></span>
             <span>• <strong className="text-[#8AFF80]">clear</strong></span>
@@ -69,6 +71,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
               <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
               <span>• <strong className="text-[#FFCC66]">contact</strong></span>
               <span>• <strong className="text-[#FFCC66]">resume</strong></span>
+              <span>• <strong className="text-[#8AFF80]">portrait</strong></span>
               <span>• <strong className="text-[#8AFF80]">crt</strong></span>
               <span>• <strong className="text-[#8AFF80]">whoami</strong></span>
               <span>• <strong className="text-[#8AFF80]">clear</strong></span>
@@ -104,9 +107,44 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
         scrollToSection('contact');
         output = <span className="text-[#8AFF80]">Opening Contact Shell...</span>;
         break;
-      case 'resume':
-        scrollToSection('resume');
-        output = <span className="text-[#8AFF80]">Opening Resume Downloader...</span>;
+      case 'resume': {
+        const link = document.createElement('a');
+        link.href = resumePdf;
+        link.download = 'Yash_Navin_Mishra_Resume.pdf';
+        link.setAttribute('aria-label', 'Download Yash Navin Mishra resume as PDF');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        output = (
+          <div className="space-y-1 text-xs font-mono">
+            <div className="text-[#8AFF80]">Opening resume...</div>
+            <div className="text-[#E6E6E6]">YASH_NAVIN_MISHRA_RESUME.pdf</div>
+            <a
+              href={resumePdf}
+              download="Yash_Navin_Mishra_Resume.pdf"
+              aria-label="Download Yash Navin Mishra resume as PDF"
+              className="inline-block text-[#FFCC66] underline font-bold hover:text-[#8AFF80]"
+            >
+              [DOWNLOAD]
+            </a>
+          </div>
+        );
+        break;
+      }
+      case 'portrait':
+        output = (
+          <div className="space-y-1 text-xs text-[#E6E6E6]">
+            <div className="text-[#8AFF80]">Dynamic ASCII Portrait Renderer</div>
+            <div className="text-[#777777]">Usage: portrait [options]</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[#FFCC66] pt-1">
+              <span>• portrait --mode green|mono|amber</span>
+              <span>• portrait --density low|medium|high</span>
+              <span>• portrait --ascii</span>
+              <span>• portrait --particles</span>
+              <span>• portrait --reset</span>
+            </div>
+          </div>
+        );
         break;
       case 'crt':
         onToggleCRT();
@@ -124,13 +162,68 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
         return;
       case '':
         return;
-      default:
-        output = (
-          <span className="text-[#FF6B6B]">
-            command not found: {trimmed}. Type <strong className="underline">help</strong> for command list.
-          </span>
-        );
+      default: {
+        if (trimmed.startsWith('portrait ')) {
+          const args = trimmed.split(/\s+/).slice(1);
+          let handled = false;
+          for (let i = 0; i < args.length; i++) {
+            const arg = args[i];
+            if (arg === '--mode' && args[i + 1]) {
+              const val = args[i + 1];
+              window.dispatchEvent(new CustomEvent('ascii-portrait-cmd', { detail: { action: 'mode', value: val } }));
+              output = <span className="text-[#8AFF80]">Switching portrait color mode to [{val.toUpperCase()}]...</span>;
+              handled = true;
+              break;
+            } else if (arg === '--density' && args[i + 1]) {
+              const val = args[i + 1];
+              window.dispatchEvent(new CustomEvent('ascii-portrait-cmd', { detail: { action: 'density', value: val } }));
+              output = <span className="text-[#8AFF80]">Updating particle density to [{val.toUpperCase()}]...</span>;
+              handled = true;
+              break;
+            } else if (arg === '--ascii') {
+              window.dispatchEvent(new CustomEvent('ascii-portrait-cmd', { detail: { action: 'ascii' } }));
+              output = (
+                <div className="space-y-1 text-xs">
+                  <div className="text-[#8AFF80]">Switching renderer...</div>
+                  <div className="text-[#FFCC66] font-bold">[ASCII_MODE]</div>
+                </div>
+              );
+              handled = true;
+              break;
+            } else if (arg === '--particles' || arg === '--particle') {
+              window.dispatchEvent(new CustomEvent('ascii-portrait-cmd', { detail: { action: 'particles' } }));
+              output = (
+                <div className="space-y-1 text-xs">
+                  <div className="text-[#8AFF80]">Switching renderer...</div>
+                  <div className="text-[#8AFF80] font-bold">[PARTICLE_MODE]</div>
+                </div>
+              );
+              handled = true;
+              break;
+            } else if (arg === '--reset') {
+              window.dispatchEvent(new CustomEvent('ascii-portrait-cmd', { detail: { action: 'reset' } }));
+              output = (
+                <div className="space-y-1 text-xs">
+                  <div className="text-[#8AFF80]">Reconstructing portrait...</div>
+                  <div className="text-[#8AFF80] font-bold">[READY]</div>
+                </div>
+              );
+              handled = true;
+              break;
+            }
+          }
+          if (!handled) {
+            output = <span className="text-[#FF6B6B]">Invalid portrait option. Type <strong className="underline">portrait</strong> for command options.</span>;
+          }
+        } else {
+          output = (
+            <span className="text-[#FF6B6B]">
+              command not found: {trimmed}. Type <strong className="underline">help</strong> for command list.
+            </span>
+          );
+        }
         break;
+      }
     }
 
     setLogs((prev) => [...prev, { id: Date.now(), command: cmd, output }]);

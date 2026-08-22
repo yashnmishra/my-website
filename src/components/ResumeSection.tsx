@@ -1,19 +1,9 @@
 import React, { useState } from 'react';
 import { Download, FileText, CheckCircle2, Eye } from 'lucide-react';
-
+import resumePdf from '../../assets/2026-resume.pdf';
 
 export const ResumeSection: React.FC = () => {
-  const [downloading, setDownloading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-
-  const handleDownload = () => {
-    setDownloading(true);
-    // Generate/Trigger printable resume download
-    setTimeout(() => {
-      window.print();
-      setDownloading(false);
-    }, 500);
-  };
 
   return (
     <section id="resume" className="py-12 px-4 sm:px-8 border-b border-[#2A2A2A]">
@@ -51,14 +41,15 @@ export const ResumeSection: React.FC = () => {
               <span>{showPreview ? 'HIDE SUMMARY' : 'PREVIEW RESUME'}</span>
             </button>
 
-            <button
-              onClick={handleDownload}
-              disabled={downloading}
-              className="w-full sm:w-auto px-5 py-2.5 rounded bg-[#8AFF80]/10 hover:bg-[#8AFF80]/20 border border-[#5FAF5F] text-[#8AFF80] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_12px_rgba(138,255,128,0.1)]"
+            <a
+              href={resumePdf}
+              download="Yash_Navin_Mishra_Resume.pdf"
+              aria-label="Download Yash Navin Mishra resume as PDF"
+              className="w-full sm:w-auto px-5 py-2.5 rounded bg-[#8AFF80]/10 hover:bg-[#8AFF80]/20 border border-[#5FAF5F] text-[#8AFF80] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_12px_rgba(138,255,128,0.1)] inline-flex"
             >
               <Download size={15} />
-              <span>{downloading ? 'GENERATING PDF...' : '[DOWNLOAD RESUME]'}</span>
-            </button>
+              <span>[DOWNLOAD RESUME]</span>
+            </a>
           </div>
         </div>
 

@@ -111,5 +111,7 @@ Type any command in the bottom prompt and press `Enter`:
 
 - [`COMMANDS.txt`](file:///Users/Yash_Mishra/Developer/project/my-resume/COMMANDS.txt): Complete developer cheat sheet for commands, scripts, and navigation.
 - [`INFRASTRUCTURE.md`](file:///Users/Yash_Mishra/Developer/project/my-resume/INFRASTRUCTURE.md): Technical architecture guide detailing the client-side SPA setup, component breakdown, and hosting choices.
+- [`DEPLOYMENT.md`](file:///Users/Yash_Mishra/Developer/project/my-resume/DEPLOYMENT.md): Step-by-step deployment guide for Vercel, Netlify, GitHub Pages, and Cloudflare Pages.
+
 
 
