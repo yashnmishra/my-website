@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #080808;
+    --bg-card: #0D0D0D;
+    --text-primary: #E6E6E6;
+    --term-green: #8AFF80;
+    --term-green-muted: #5FAF5F;
+    --term-amber: #FFCC66;
+    --term-gray: #777777;
+    --term-border: #2A2A2A;
+    --term-red: #FF6B6B;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+  }
+}
+
+/* Custom Typography Utility Classes */
+.font-mono-term {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.font-mono-alt {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.font-editorial {
+  font-family: 'Source Serif 4', serif;
+}
+
+.font-sans-body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* CRT Scanlines and Screen Overlay */
+.crt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.03)
+  );
+  background-size: 100% 3px, 6px 100%;
+}
+
+.crt-vignette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.7);
+}
+
+.crt-flicker {
+  animation: flicker 0.15s infinite;
+}
+
+@keyframes flicker {
+  0% { opacity: 0.99; }
+  50% { opacity: 1; }
+  100% { opacity: 0.985; }
+}
+
+/* Glow Utilities */
+.text-glow-green {
+  text-shadow: 0 0 8px rgba(138, 255, 128, 0.5);
+}
+
+.text-glow-amber {
+  text-shadow: 0 0 8px rgba(255, 204, 102, 0.5);
+}
+
+.box-glow-green {
+  box-shadow: 0 0 15px rgba(138, 255, 128, 0.12);
+}
+
+/* Blinking Cursor Animation */
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Custom Scrollbar for Terminal aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0D0D;
+  border-left: 1px solid #2A2A2A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A2A2A;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5FAF5F;
+}
+
+/* Retro selection */
+::selection {
+  background-color: rgba(138, 255, 128, 0.25);
+  color: #8AFF80;
+}

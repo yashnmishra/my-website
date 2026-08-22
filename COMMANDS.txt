@@ -1,0 +1,99 @@
+================================================================================
+YASH NAVIN MISHRA — PERSONAL TERMINAL PORTFOLIO
+DEVELOPER COMMANDS & PROJECT GUIDE
+================================================================================
+
+1. QUICK START & RUNNING THE PROJECT
+--------------------------------------------------------------------------------
+# Install project dependencies
+npm install
+
+# Start local development server
+npm run dev
+
+# Start local dev server on specific host and port
+npm run dev -- --host 127.0.0.1 --port 5173
+
+# Open in browser:
+http://localhost:5173/   OR   http://127.0.0.1:5173/
+
+
+2. BUILDING & PREVIEWING FOR PRODUCTION
+--------------------------------------------------------------------------------
+# Typecheck TypeScript and build optimized production bundle
+npm run build
+
+# Preview the built production site locally
+npm run preview
+
+# Run linter
+npm run lint
+
+
+3. PROJECT TECH STACK & STRUCTURE
+--------------------------------------------------------------------------------
+- Core: React 19, TypeScript, Vite
+- Styling: Tailwind CSS v4, Custom CRT Scanline & Screen Glow Utilities
+- Icons: Lucide React
+- Fonts: JetBrains Mono (Terminal), Source Serif 4 (Editorial), Inter (Body)
+
+File Layout:
+/src
+├── components/
+│   ├── TerminalHeader.tsx     -> Window topbar controls (● ● ●), session info, CRT toggle
+│   ├── Navigation.tsx         -> Sticky directory links ($ ls) + 1-7 keyboard shortcuts
+│   ├── Hero.tsx               -> $ whoami profile, tagline, status tags, CTA buttons
+│   ├── About.tsx              -> $ cat about.txt editorial background & pillars
+│   ├── Experience.tsx         -> $ cat experience.log with 97%+ accuracy callouts
+│   ├── Projects.tsx           -> $ ls -la ./projects file explorer & metadata inspector
+│   ├── Skills.tsx             -> $ ./skills --list expandable terminal tree (├── └──)
+│   ├── Education.tsx          -> $ cat education.txt sysinfo dump for B.Tech AI
+│   ├── Certifications.tsx     -> $ ls certifications/ package manager installed view
+│   ├── ResumeSection.tsx      -> $ ./download_resume.sh printable PDF downloader
+│   ├── ContactSection.tsx     -> $ ./contact.sh direct links + $ send_message form
+│   ├── InteractiveTerminal.tsx -> Docked CLI shell at bottom supporting typed commands
+│   ├── BootAnimation.tsx      -> Initial ./initialize.sh boot sequence
+│   ├── CRTOverlay.tsx         -> Scanlines & vignette toggleable overlay
+│   ├── TerminalWindow.tsx     -> Main desktop window container
+│   └── Footer.tsx             -> $ exit session termination footer
+├── data/
+│   └── resume.ts              -> SINGLE SOURCE OF TRUTH for all resume facts
+└── index.css                  -> CRT scanlines, flicker keyframes, glowing text classes
+
+
+4. INTERACTIVE KEYBOARD SHORTCUTS
+--------------------------------------------------------------------------------
+Press any of the following keys anywhere on the site to smooth-scroll:
+[1] -> Navigate to About ($ cat about.txt)
+[2] -> Navigate to Experience ($ cat experience.log)
+[3] -> Navigate to Projects ($ ls -la ./projects)
+[4] -> Navigate to Skills ($ ./skills --list)
+[5] -> Navigate to Education ($ cat education.txt)
+[6] -> Navigate to Certifications ($ ls certifications/)
+[7] -> Navigate to Contact ($ ./contact.sh)
+[ESC] -> Skip initial terminal boot sequence animation
+
+
+5. INTERACTIVE BOTTOM CLI TERMINAL COMMANDS
+--------------------------------------------------------------------------------
+Type any of the following commands in the bottom CLI prompt and press Enter:
+help           -> Display available CLI commands
+about          -> Smooth scroll to About section
+experience     -> Smooth scroll to Work Experience log
+projects       -> Smooth scroll to Projects repository explorer
+skills         -> Smooth scroll to Skills tree
+education      -> Smooth scroll to Education sysinfo
+certifications -> Smooth scroll to Installed Certifications
+contact        -> Smooth scroll to Contact shell & message form
+resume         -> Open Resume downloader card
+crt            -> Toggle CRT scanlines on / off
+whoami font    -> Display profile tagline summary
+clear          -> Clear all terminal CLI log output
+
+
+6. UPDATING PROFILE DATA & RESUME FACTS
+--------------------------------------------------------------------------------
+To update any resume facts (roles, metrics, projects, skills, contact info):
+Edit file: /src/data/resume.ts
+All UI components automatically read from this centralized file.
+================================================================================
