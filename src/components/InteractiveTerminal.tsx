@@ -289,7 +289,13 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
     setInputVal('');
   };
 
+  const isFirstRender = useRef(true);
+
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [logs]);
 

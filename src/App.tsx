@@ -19,6 +19,11 @@ export function App() {
     });
   };
 
+  const handleBootComplete = () => {
+    setIsBooting(false);
+    window.scrollTo(0, 0);
+  };
+
   return (
     <div className={`min-h-screen bg-[#080808] text-[#E6E6E6] font-mono selection:bg-[#8AFF80]/30 selection:text-[#8AFF80] relative ${crtEnabled ? 'crt-flicker' : ''}`}>
       {/* CRT Scanlines & Vignette */}
@@ -26,7 +31,7 @@ export function App() {
 
       {/* Initial Terminal Boot Animation */}
       {isBooting ? (
-        <BootAnimation onComplete={() => setIsBooting(false)} />
+        <BootAnimation onComplete={handleBootComplete} />
       ) : (
         <div className="p-0 md:p-4 lg:p-6 min-h-screen flex justify-center items-start">
           <TerminalWindow crtEnabled={crtEnabled} onToggleCRT={toggleCRT} />
