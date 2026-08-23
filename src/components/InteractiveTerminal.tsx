@@ -30,6 +30,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
             <span>• <strong className="text-[#FFCC66]">education</strong></span>
             <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
             <span>• <strong className="text-[#FFCC66]">arcade</strong></span>
+            <span>• <strong className="text-[#38BDF8]">datamaze</strong></span>
             <span>• <strong className="text-[#FFCC66]">contact</strong></span>
             <span>• <strong className="text-[#FFCC66]">messages</strong></span>
             <span>• <strong className="text-[#FFCC66]">resume</strong></span>
