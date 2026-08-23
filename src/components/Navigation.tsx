@@ -14,7 +14,8 @@ const navItems: NavItem[] = [
   { key: '4', num: '04', label: 'skills/', id: 'skills' },
   { key: '5', num: '05', label: 'education/', id: 'education' },
   { key: '6', num: '06', label: 'certifications/', id: 'certifications' },
-  { key: '7', num: '07', label: 'contact/', id: 'contact' },
+  { key: '7', num: '07', label: 'arcade/', id: 'arcade' },
+  { key: '8', num: '08', label: 'contact/', id: 'contact' },
 ];
 
 export const Navigation: React.FC = () => {
@@ -104,7 +105,7 @@ export const Navigation: React.FC = () => {
 
         {/* Keyboard shortcut hint */}
         <div className="hidden xl:block text-[10px] text-[#777777] shrink-0">
-          [Press <span className="text-[#FFCC66]">1-7</span> to navigate]
+          [Press <span className="text-[#FFCC66]">1-8</span> to navigate]
         </div>
       </div>
     </nav>

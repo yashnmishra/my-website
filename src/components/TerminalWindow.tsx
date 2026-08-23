@@ -9,6 +9,7 @@ import { Skills } from './Skills';
 import { Education } from './Education';
 import { Certifications } from './Certifications';
 import { ResumeSection } from './ResumeSection';
+import { ArcadeSection } from './ArcadeSection';
 import { ContactSection } from './ContactSection';
 import { InteractiveTerminal } from './InteractiveTerminal';
 import { Footer } from './Footer';
@@ -37,6 +38,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ crtEnabled, onTo
         <Education />
         <Certifications />
         <ResumeSection />
+        <ArcadeSection />
         <ContactSection />
       </main>
 

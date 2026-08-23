@@ -29,6 +29,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
             <span>• <strong className="text-[#FFCC66]">skills</strong></span>
             <span>• <strong className="text-[#FFCC66]">education</strong></span>
             <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
+            <span>• <strong className="text-[#FFCC66]">arcade</strong></span>
             <span>• <strong className="text-[#FFCC66]">contact</strong></span>
             <span>• <strong className="text-[#FFCC66]">messages</strong></span>
             <span>• <strong className="text-[#FFCC66]">resume</strong></span>
@@ -70,6 +71,8 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
               <span>• <strong className="text-[#FFCC66]">skills</strong></span>
               <span>• <strong className="text-[#FFCC66]">education</strong></span>
               <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
+              <span>• <strong className="text-[#FFCC66]">arcade</strong></span>
+              <span>• <strong className="text-[#38BDF8]">datamaze</strong></span>
               <span>• <strong className="text-[#FFCC66]">contact</strong></span>
               <span>• <strong className="text-[#FFCC66]">messages</strong></span>
               <span>• <strong className="text-[#FFCC66]">resume</strong></span>
@@ -104,6 +107,21 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
       case 'certifications':
         scrollToSection('certifications');
         output = <span className="text-[#8AFF80]">Listing Verified Certifications...</span>;
+        break;
+      case 'arcade':
+      case 'play':
+      case 'minigame':
+      case 'game':
+        window.dispatchEvent(new CustomEvent('arcade-tab-cmd', { detail: { game: 'defense' } }));
+        scrollToSection('arcade');
+        output = <span className="text-[#8AFF80]">Launching System Defense Mini-Game...</span>;
+        break;
+      case 'datamaze':
+      case 'maze':
+      case 'data-maze':
+        window.dispatchEvent(new CustomEvent('arcade-tab-cmd', { detail: { game: 'datamaze' } }));
+        scrollToSection('arcade');
+        output = <span className="text-[#38BDF8]">Launching Data Maze Mini-Game...</span>;
         break;
       case 'contact':
         scrollToSection('contact');
