@@ -91,12 +91,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (error) {
       console.error('Resend API error:', error);
-      return res.status(500).json({ error: 'Failed to send email' });
+      return res.status(500).json({ error: error.message || 'Failed to send email' });
     }
 
     return res.status(200).json({ success: true, message: 'Message transmitted successfully' });
   } catch (err) {
     console.error('Unexpected error in contact endpoint:', err);
-    return res.status(500).json({ error: 'An unexpected server error occurred' });
+    return res.status(500).json({ error: err instanceof Error ? err.message : 'An unexpected server error occurred' });
   }
 }
