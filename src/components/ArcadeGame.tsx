@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Play, RotateCcw, Pause, Sparkles, Trophy } from 'lucide-react';
+import { Play, RotateCcw, Pause, Sparkles, Trophy, Volume2, VolumeX } from 'lucide-react';
+import {
+  playShootSound,
+  playHitSound,
+  playExplosionSound,
+  playVictorySound,
+  playGameOverSound,
+  isAudioMuted,
+  toggleAudioMute,
+} from '../utils/arcadeAudio';
 
 type GameState = 'READY' | 'PLAYING' | 'PAUSED' | 'GAMEOVER';
 
@@ -96,6 +105,20 @@ export const ArcadeGame: React.FC = () => {
     return saved ? parseInt(saved, 10) : 0;
   });
   const [isNewHigh, setIsNewHigh] = useState(false);
+  const [muted, setMuted] = useState(isAudioMuted());
+
+  useEffect(() => {
+    const handleSoundChange = (e: Event) => {
+      const customEvt = e as CustomEvent;
+      if (typeof customEvt.detail?.isMuted === 'boolean') {
+        setMuted(customEvt.detail.isMuted);
+      }
+    };
+    window.addEventListener('arcade-sound-change', handleSoundChange);
+    return () => {
+      window.removeEventListener('arcade-sound-change', handleSoundChange);
+    };
+  }, []);
 
   // Game Engine Mutable Refs (to avoid frame drop from state updates)
   const engineRef = useRef({
@@ -210,6 +233,7 @@ export const ArcadeGame: React.FC = () => {
     setWave(1);
     setIsNewHigh(false);
     setGameState('PLAYING');
+    playVictorySound();
   }, []);
 
   const pauseGame = () => {
@@ -280,6 +304,7 @@ export const ArcadeGame: React.FC = () => {
         const isShooting = engine.keys.shoot || engine.touchShoot;
         if (isShooting && now - engine.lastShotTime > engine.shotCooldown) {
           engine.lastShotTime = now;
+          playShootSound();
           engine.projectiles.push({
             x: engine.playerX + engine.playerWidth / 2 - 2,
             y: engine.playerY,
@@ -378,6 +403,7 @@ export const ArcadeGame: React.FC = () => {
 
               if (enemy.hp <= 0) {
                 // Destroy enemy
+                playExplosionSound();
                 spawnExplosion(
                   enemy.x + enemy.width / 2,
                   enemy.y + enemy.height / 2,
@@ -395,6 +421,8 @@ export const ArcadeGame: React.FC = () => {
                   setIsNewHigh(true);
                 }
                 break;
+              } else {
+                playHitSound();
               }
             }
           }
@@ -406,6 +434,7 @@ export const ArcadeGame: React.FC = () => {
             enemy.x + enemy.width > engine.playerX
           ) {
             // Player Collision!
+            playExplosionSound();
             spawnExplosion(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, '#FF6B6B', 16);
             spawnExplosion(engine.playerX + engine.playerWidth / 2, engine.playerY + engine.playerHeight / 2, '#8AFF80', 16);
             engine.enemies.splice(i, 1);
@@ -416,9 +445,11 @@ export const ArcadeGame: React.FC = () => {
             if (engine.lives <= 0) {
               engine.state = 'GAMEOVER';
               setGameState('GAMEOVER');
+              playGameOverSound();
             }
           } else if (enemy.y > height) {
             // Reached bottom safely -> lose 1 life
+            playExplosionSound();
             engine.enemies.splice(i, 1);
             engine.lives -= 1;
             setLives(engine.lives);
@@ -428,6 +459,7 @@ export const ArcadeGame: React.FC = () => {
             if (engine.lives <= 0) {
               engine.state = 'GAMEOVER';
               setGameState('GAMEOVER');
+              playGameOverSound();
             }
           }
         }
@@ -623,6 +655,14 @@ export const ArcadeGame: React.FC = () => {
             <span className="text-[#777777]">WAVE:</span>
             <span className="text-[#8AFF80] font-bold">{wave}</span>
           </div>
+
+          <button
+            onClick={() => setMuted(toggleAudioMute())}
+            className="text-[#777777] hover:text-[#8AFF80] transition-colors p-1 cursor-pointer"
+            title="Toggle Sound (M key)"
+          >
+            {muted ? <VolumeX size={15} className="text-[#FF6B6B]" /> : <Volume2 size={15} className="text-[#8AFF80]" />}
+          </button>
         </div>
       </div>
 

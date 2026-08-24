@@ -1,5 +1,15 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Play, RotateCcw, Sparkles, Trophy, Zap } from 'lucide-react';
+import { Play, RotateCcw, Sparkles, Trophy, Zap, Volume2, VolumeX } from 'lucide-react';
+import {
+  playPelletSound,
+  playPowerupSound,
+  playEatGhostSound,
+  playExplosionSound,
+  playVictorySound,
+  playGameOverSound,
+  isAudioMuted,
+  toggleAudioMute,
+} from '../utils/arcadeAudio';
 
 type GameState = 'READY' | 'PLAYING' | 'PAUSED' | 'LEVEL_COMPLETE' | 'GAMEOVER';
 type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'NONE';
@@ -122,6 +132,20 @@ export const DataMazeGame: React.FC = () => {
   });
   const [isNewHigh, setIsNewHigh] = useState(false);
   const [overrideTimer, setOverrideTimer] = useState(0);
+  const [muted, setMuted] = useState(isAudioMuted());
+
+  useEffect(() => {
+    const handleSoundChange = (e: Event) => {
+      const customEvt = e as CustomEvent;
+      if (typeof customEvt.detail?.isMuted === 'boolean') {
+        setMuted(customEvt.detail.isMuted);
+      }
+    };
+    window.addEventListener('arcade-sound-change', handleSoundChange);
+    return () => {
+      window.removeEventListener('arcade-sound-change', handleSoundChange);
+    };
+  }, []);
 
   // Game Engine Mutable State
   const engineRef = useRef({
@@ -314,6 +338,7 @@ export const DataMazeGame: React.FC = () => {
       setScore(0);
       setLives(3);
       setIsNewHigh(false);
+      playVictorySound();
     }
     setLevel(lvl);
     setOverrideTimer(0);
@@ -520,6 +545,7 @@ export const DataMazeGame: React.FC = () => {
             const currentCell = engine.grid[nY][nX];
             if (currentCell === 0) {
               // Collected Data Packet (+10 pts)
+              playPelletSound();
               engine.grid[nY][nX] = 3;
               engine.score += 10;
               setScore(engine.score);
@@ -527,6 +553,7 @@ export const DataMazeGame: React.FC = () => {
               spawnExplosion(nX * tileW + tileW / 2, nY * tileH + tileH / 2, '#FFCC66', 4);
             } else if (currentCell === 2) {
               // Collected System Override Node (+50 pts, trigger 8-sec Override mode)
+              playPowerupSound();
               engine.grid[nY][nX] = 3;
               engine.score += 50;
               setScore(engine.score);
@@ -545,6 +572,7 @@ export const DataMazeGame: React.FC = () => {
 
             // Level Cleared Check
             if (engine.remainingPackets <= 0) {
+              playVictorySound();
               engine.state = 'LEVEL_COMPLETE';
               setGameState('LEVEL_COMPLETE');
               engine.score += 500;
@@ -611,6 +639,7 @@ export const DataMazeGame: React.FC = () => {
           if (dist < tileW * 0.75) {
             if (engine.isOverride) {
               // Player eats/destroys enemy during System Override (+100 pts)
+              playEatGhostSound();
               spawnExplosion(enemy.x + tileW / 2, enemy.y + tileH / 2, '#38BDF8', 14);
               engine.score += 100;
               setScore(engine.score);
@@ -622,6 +651,7 @@ export const DataMazeGame: React.FC = () => {
               enemy.moveProgress = 0;
             } else {
               // Player hits enemy in normal state -> lose 1 life
+              playExplosionSound();
               spawnExplosion(engine.playerX + tileW / 2, engine.playerY + tileH / 2, '#FF6B6B', 16);
               engine.lives -= 1;
               setLives(engine.lives);
@@ -647,6 +677,7 @@ export const DataMazeGame: React.FC = () => {
               if (engine.lives <= 0) {
                 engine.state = 'GAMEOVER';
                 setGameState('GAMEOVER');
+                playGameOverSound();
               }
               break;
             }
@@ -812,6 +843,14 @@ export const DataMazeGame: React.FC = () => {
             <span className="text-[#777777]">LEVEL:</span>
             <span className="text-[#8AFF80] font-bold">{level.toString().padStart(2, '0')}</span>
           </div>
+
+          <button
+            onClick={() => setMuted(toggleAudioMute())}
+            className="text-[#777777] hover:text-[#38BDF8] transition-colors p-1 cursor-pointer"
+            title="Toggle Sound (M key)"
+          >
+            {muted ? <VolumeX size={15} className="text-[#FF6B6B]" /> : <Volume2 size={15} className="text-[#38BDF8]" />}
+          </button>
         </div>
       </div>
 

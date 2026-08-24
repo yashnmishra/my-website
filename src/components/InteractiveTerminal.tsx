@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal as TerminalIcon, CornerDownLeft, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
 import resumePdf from '../../assets/2026-resume.pdf';
+import { toggleAudioMute } from '../utils/arcadeAudio';
 
 interface InteractiveTerminalProps {
   onToggleCRT: () => void;
@@ -35,6 +36,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
             <span>• <strong className="text-[#FFCC66]">messages</strong></span>
             <span>• <strong className="text-[#FFCC66]">resume</strong></span>
             <span>• <strong className="text-[#8AFF80]">portrait</strong></span>
+            <span>• <strong className="text-[#8AFF80]">sound</strong></span>
             <span>• <strong className="text-[#8AFF80]">crt</strong></span>
             <span>• <strong className="text-[#8AFF80]">whoami</strong></span>
             <span>• <strong className="text-[#8AFF80]">clear</strong></span>
@@ -78,6 +80,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
               <span>• <strong className="text-[#FFCC66]">messages</strong></span>
               <span>• <strong className="text-[#FFCC66]">resume</strong></span>
               <span>• <strong className="text-[#8AFF80]">portrait</strong></span>
+              <span>• <strong className="text-[#8AFF80]">sound</strong></span>
               <span>• <strong className="text-[#8AFF80]">crt</strong></span>
               <span>• <strong className="text-[#8AFF80]">whoami</strong></span>
               <span>• <strong className="text-[#8AFF80]">clear</strong></span>
@@ -199,6 +202,17 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
           </div>
         );
         break;
+      case 'sound':
+      case 'mute':
+      case 'audio': {
+        const isNowMuted = toggleAudioMute();
+        output = (
+          <span className={isNowMuted ? "text-[#FF6B6B]" : "text-[#8AFF80]"}>
+            Arcade Sound FX: <strong>{isNowMuted ? 'MUTED (OFF)' : 'ENABLED (ON)'}</strong>
+          </span>
+        );
+        break;
+      }
       case 'crt':
         onToggleCRT();
         output = <span className="text-[#FFCC66]">CRT screen effect toggled.</span>;

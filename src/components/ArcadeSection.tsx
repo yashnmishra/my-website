@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Gamepad2, Terminal, ShieldAlert, Cpu } from 'lucide-react';
+import { Gamepad2, Terminal, ShieldAlert, Cpu, Volume2, VolumeX } from 'lucide-react';
 import { ArcadeGame } from './ArcadeGame';
 import { DataMazeGame } from './DataMazeGame';
+import { isAudioMuted, toggleAudioMute } from '../utils/arcadeAudio';
 
 export const ArcadeSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'defense' | 'datamaze'>('defense');
+  const [muted, setMuted] = useState(isAudioMuted());
 
   useEffect(() => {
     const handleTabCmd = (e: Event) => {
@@ -16,11 +18,35 @@ export const ArcadeSection: React.FC = () => {
       }
     };
 
+    const handleSoundChange = (e: Event) => {
+      const customEvt = e as CustomEvent;
+      if (typeof customEvt.detail?.isMuted === 'boolean') {
+        setMuted(customEvt.detail.isMuted);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.key === 'm' || e.key === 'M') && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+        const nextMuted = toggleAudioMute();
+        setMuted(nextMuted);
+      }
+    };
+
     window.addEventListener('arcade-tab-cmd', handleTabCmd);
+    window.addEventListener('arcade-sound-change', handleSoundChange);
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
       window.removeEventListener('arcade-tab-cmd', handleTabCmd);
+      window.removeEventListener('arcade-sound-change', handleSoundChange);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  const handleToggleSound = () => {
+    const nextMuted = toggleAudioMute();
+    setMuted(nextMuted);
+  };
 
   return (
     <section id="arcade" className="py-12 px-4 sm:px-8 border-b border-[#2A2A2A] bg-gradient-to-b from-[#080808] to-[#0D0D0D]">
@@ -32,9 +58,29 @@ export const ArcadeSection: React.FC = () => {
             <span className="text-[#E6E6E6] font-semibold">./play_minigame.sh</span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-[#FFCC66]">
-            <Gamepad2 size={15} />
-            <span>RETRO_ARCADE_EXPERIMENTS</span>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={handleToggleSound}
+              title="Toggle Arcade Sound Effects (M key)"
+              className="flex items-center gap-1.5 text-xs text-[#E6E6E6] hover:text-[#8AFF80] border border-[#2A2A2A] hover:border-[#8AFF80]/50 bg-[#121212] px-2.5 py-1 rounded transition-all cursor-pointer"
+            >
+              {muted ? (
+                <>
+                  <VolumeX size={14} className="text-[#FF6B6B]" />
+                  <span className="text-[11px] text-[#FF6B6B]">SOUND: OFF</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 size={14} className="text-[#8AFF80]" />
+                  <span className="text-[11px] text-[#8AFF80]">SOUND: ON</span>
+                </>
+              )}
+            </button>
+
+            <div className="flex items-center gap-1.5 text-xs text-[#FFCC66]">
+              <Gamepad2 size={15} />
+              <span className="hidden sm:inline">RETRO_ARCADE_EXPERIMENTS</span>
+            </div>
           </div>
         </div>
 
@@ -90,10 +136,13 @@ export const ArcadeSection: React.FC = () => {
 
         {/* Section Footer / Keyboard hint */}
         <div className="flex items-center justify-between text-[11px] text-[#777777] pt-1">
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <Terminal size={12} className="text-[#8AFF80]" />
             <span>
-              Tip: Type <strong className="text-[#8AFF80]">play</strong> or <strong className="text-[#38BDF8]">datamaze</strong> in the CLI terminal anytime.
+              Tip: Type <strong className="text-[#8AFF80]">play</strong> or <strong className="text-[#38BDF8]">datamaze</strong> in CLI terminal anytime.
+            </span>
+            <span className="text-[#FFCC66] border-l border-[#2A2A2A] pl-2">
+              Press <kbd className="px-1 py-0.5 bg-[#1A1A1A] border border-[#333] rounded text-[10px] text-[#E6E6E6]">M</kbd> to toggle audio.
             </span>
           </div>
           <span className="hidden sm:inline text-[#FFCC66]">[SYS_STATUS: ONLINE]</span>
