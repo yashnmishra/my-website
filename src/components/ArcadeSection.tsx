@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Gamepad2, Terminal, ShieldAlert, Cpu, Layers, Volume2, VolumeX } from 'lucide-react';
+import { Gamepad2, Terminal, ShieldAlert, Cpu, Layers, Boxes, Volume2, VolumeX } from 'lucide-react';
 import { ArcadeGame } from './ArcadeGame';
 import { DataMazeGame } from './DataMazeGame';
 import { BrickBreakerGame } from './BrickBreakerGame';
+import { StackProtocolGame } from './StackProtocolGame';
 import { isAudioMuted, toggleAudioMute } from '../utils/arcadeAudio';
 
 export const ArcadeSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'defense' | 'datamaze' | 'brickbreaker'>('defense');
+  const [activeTab, setActiveTab] = useState<'defense' | 'datamaze' | 'brickbreaker' | 'stackprotocol'>('defense');
   const [muted, setMuted] = useState(isAudioMuted());
 
   useEffect(() => {
@@ -19,6 +20,8 @@ export const ArcadeSection: React.FC = () => {
         setActiveTab('defense');
       } else if (game === 'brickbreaker' || game === 'breakout' || game === 'brick') {
         setActiveTab('brickbreaker');
+      } else if (game === 'stackprotocol' || game === 'tetris' || game === 'stack') {
+        setActiveTab('stackprotocol');
       }
     };
 
@@ -137,6 +140,18 @@ export const ArcadeSection: React.FC = () => {
                 <Layers size={14} />
                 <span>03. BRICK BREAKER</span>
               </button>
+
+              <button
+                onClick={() => setActiveTab('stackprotocol')}
+                className={`px-3 py-1.5 rounded text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                  activeTab === 'stackprotocol'
+                    ? 'border-[#A78BFA] text-[#A78BFA] bg-[#A78BFA]/10 shadow-[0_0_10px_rgba(167,139,250,0.15)]'
+                    : 'border-[#2A2A2A] text-[#777777] hover:text-[#E6E6E6] hover:border-[#A78BFA]'
+                }`}
+              >
+                <Boxes size={14} />
+                <span>04. STACK PROTOCOL</span>
+              </button>
             </div>
           </div>
 
@@ -145,7 +160,9 @@ export const ArcadeSection: React.FC = () => {
               ? 'Pilot your green vessel to defend the terminal node architecture from rogue packet invaders.'
               : activeTab === 'datamaze'
               ? 'Navigate digital network corridors, harvest data packets, and activate system overrides to purge security processes.'
-              : 'Control the deflector paddle, break security matrix blocks, harvest power-up modules, and purge system firewalls.'}
+              : activeTab === 'brickbreaker'
+              ? 'Control the deflector paddle, break security matrix blocks, harvest power-up modules, and purge system firewalls.'
+              : 'Organize incoming data structure blocks in system memory, clear completed rows, and prevent stack overflow!'}
           </p>
         </div>
 
@@ -154,8 +171,10 @@ export const ArcadeSection: React.FC = () => {
           <ArcadeGame />
         ) : activeTab === 'datamaze' ? (
           <DataMazeGame />
-        ) : (
+        ) : activeTab === 'brickbreaker' ? (
           <BrickBreakerGame />
+        ) : (
+          <StackProtocolGame />
         )}
 
         {/* Section Footer / Keyboard hint */}
@@ -163,7 +182,7 @@ export const ArcadeSection: React.FC = () => {
           <div className="flex items-center gap-1.5 flex-wrap">
             <Terminal size={12} className="text-[#8AFF80]" />
             <span>
-              Tip: Type <strong className="text-[#8AFF80]">play</strong>, <strong className="text-[#38BDF8]">datamaze</strong>, or <strong className="text-[#FFCC66]">brickbreaker</strong> in CLI terminal anytime.
+              Tip: Type <strong className="text-[#8AFF80]">play</strong>, <strong className="text-[#38BDF8]">datamaze</strong>, <strong className="text-[#FFCC66]">brickbreaker</strong>, or <strong className="text-[#A78BFA]">stackprotocol</strong> in CLI terminal anytime.
             </span>
             <span className="text-[#FFCC66] border-l border-[#2A2A2A] pl-2">
               Press <kbd className="px-1 py-0.5 bg-[#1A1A1A] border border-[#333] rounded text-[10px] text-[#E6E6E6]">M</kbd> to toggle audio.

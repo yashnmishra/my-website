@@ -33,6 +33,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
             <span>• <strong className="text-[#FFCC66]">arcade</strong></span>
             <span>• <strong className="text-[#38BDF8]">datamaze</strong></span>
             <span>• <strong className="text-[#FFCC66]">brickbreaker</strong></span>
+            <span>• <strong className="text-[#A78BFA]">stackprotocol</strong></span>
             <span>• <strong className="text-[#FFCC66]">contact</strong></span>
             <span>• <strong className="text-[#FFCC66]">messages</strong></span>
             <span>• <strong className="text-[#FFCC66]">resume</strong></span>
@@ -78,6 +79,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
               <span>• <strong className="text-[#FFCC66]">arcade</strong></span>
               <span>• <strong className="text-[#38BDF8]">datamaze</strong></span>
               <span>• <strong className="text-[#FFCC66]">brickbreaker</strong></span>
+              <span>• <strong className="text-[#A78BFA]">stackprotocol</strong></span>
               <span>• <strong className="text-[#FFCC66]">contact</strong></span>
               <span>• <strong className="text-[#FFCC66]">messages</strong></span>
               <span>• <strong className="text-[#FFCC66]">resume</strong></span>
@@ -135,6 +137,13 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
         window.dispatchEvent(new CustomEvent('arcade-tab-cmd', { detail: { game: 'brickbreaker' } }));
         scrollToSection('arcade');
         output = <span className="text-[#FFCC66]">Launching Brick Breaker Mini-Game...</span>;
+        break;
+      case 'stackprotocol':
+      case 'tetris':
+      case 'stack':
+        window.dispatchEvent(new CustomEvent('arcade-tab-cmd', { detail: { game: 'stackprotocol' } }));
+        scrollToSection('arcade');
+        output = <span className="text-[#A78BFA]">Launching Stack Protocol Mini-Game...</span>;
         break;
       case 'contact':
         scrollToSection('contact');
