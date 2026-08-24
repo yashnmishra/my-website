@@ -1,18 +1,5 @@
-import type { IncomingMessage, ServerResponse } from 'http';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { Resend } from 'resend';
-
-function sendJson(
-  res: ServerResponse & { status?: (code: number) => any; json?: (data: any) => any },
-  statusCode: number,
-  data: object
-) {
-  if (typeof res.status === 'function' && typeof res.json === 'function') {
-    return res.status(statusCode).json(data);
-  }
-  res.statusCode = statusCode;
-  res.setHeader('Content-Type', 'application/json');
-  res.end(JSON.stringify(data));
-}
 
 function escapeHtml(str: string): string {
   return str
@@ -23,12 +10,9 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
-export default async function handler(
-  req: IncomingMessage & { body?: any },
-  res: ServerResponse & { status?: (code: number) => any; json?: (data: any) => any }
-) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
-    return sendJson(res, 405, { error: 'Method not allowed' });
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
   let payload = req.body;
@@ -51,28 +35,28 @@ export default async function handler(
   message = typeof message === 'string' ? message.trim() : '';
 
   if (!name) {
-    return sendJson(res, 400, { error: 'Name is required' });
+    return res.status(400).json({ error: 'Name is required' });
   }
   if (!email) {
-    return sendJson(res, 400, { error: 'Email is required' });
+    return res.status(400).json({ error: 'Email is required' });
   }
   if (!message) {
-    return sendJson(res, 400, { error: 'Message is required' });
+    return res.status(400).json({ error: 'Message is required' });
   }
 
   if (name.length > 100) {
-    return sendJson(res, 400, { error: 'Name must be 100 characters or less' });
+    return res.status(400).json({ error: 'Name must be 100 characters or less' });
   }
   if (email.length > 254) {
-    return sendJson(res, 400, { error: 'Email must be 254 characters or less' });
+    return res.status(400).json({ error: 'Email must be 254 characters or less' });
   }
   if (message.length > 5000) {
-    return sendJson(res, 400, { error: 'Message must be 5000 characters or less' });
+    return res.status(400).json({ error: 'Message must be 5000 characters or less' });
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(email)) {
-    return sendJson(res, 400, { error: 'Invalid email address format' });
+    return res.status(400).json({ error: 'Invalid email address format' });
   }
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -81,7 +65,7 @@ export default async function handler(
 
   if (!apiKey || !fromEmail || !toEmail) {
     console.error('Missing Resend environment variables configuration.');
-    return sendJson(res, 500, { error: 'Server email configuration error' });
+    return res.status(500).json({ error: 'Server email configuration error' });
   }
 
   const resend = new Resend(apiKey);
@@ -107,12 +91,12 @@ export default async function handler(
 
     if (error) {
       console.error('Resend API error:', error);
-      return sendJson(res, 500, { error: 'Failed to send email' });
+      return res.status(500).json({ error: 'Failed to send email' });
     }
 
-    return sendJson(res, 200, { success: true, message: 'Message transmitted successfully' });
+    return res.status(200).json({ success: true, message: 'Message transmitted successfully' });
   } catch (err) {
     console.error('Unexpected error in contact endpoint:', err);
-    return sendJson(res, 500, { error: 'An unexpected server error occurred' });
+    return res.status(500).json({ error: 'An unexpected server error occurred' });
   }
 }
