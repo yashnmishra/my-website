@@ -1,0 +1,182 @@
+================================================================================
+YASH NAVIN MISHRA — PERSONAL TERMINAL PORTFOLIO
+COMPLETE PROJECT DOCUMENTATION & IMPLEMENTATION HISTORY
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+This project is an interactive, retro terminal-themed developer portfolio and resume website for Yash Navin Mishra (Artificial Intelligence Engineer specializing in Data, ML, GenAI, and Geospatial AI).
+
+Tech Stack:
+- Framework: React 19 + TypeScript + Vite 8
+- Styling: Tailwind CSS v4 + Custom CRT Scanline & Screen Flicker Effects
+- Icons: Lucide React (`lucide-react`)
+- Fonts: JetBrains Mono / IBM Plex Mono (Terminal), Source Serif 4 (Editorial), Inter (Body)
+- Mini-Game Engines: Custom HTML5 2D Canvas with Zero Third-Party Game Libraries
+
+
+2. COMPLETE COMPONENT & FILE ARCHITECTURE
+--------------------------------------------------------------------------------
+/src
+├── App.tsx                    -> Root application shell managing boot animation state, CRT toggle, and window scroll
+├── App.css                    -> Layout and next-step rules
+├── index.css                  -> Design system CSS variables, CRT scanline overlay styles, glow utilities, keyframes
+├── main.tsx                   -> React DOM entry point
+├── assets/                    -> Static resume PDF and asset files
+├── data/
+│   └── resume.ts              -> Single source of truth for all resume facts (roles, metrics, skills, projects, contact)
+└── components/
+    ├── BootAnimation.tsx      -> Interactive terminal boot sequence (./initialize.sh) with ESC skip
+    ├── CRTOverlay.tsx         -> Scanlines & vignette toggleable screen overlay
+    ├── TerminalWindow.tsx     -> Main desktop window container framing all sections
+    ├── TerminalHeader.tsx     -> Window topbar controls (● ● ●), session title, and CRT toggle button
+    ├── Navigation.tsx         -> Sticky directory navigation bar ($ ls) with keyboard shortcuts [1-8]
+    ├── Hero.tsx               -> $ whoami profile header, positioning statement card, status tags, CTA buttons
+    ├── About.tsx              -> $ cat about.txt editorial background & engineering pillars
+    ├── Experience.tsx         -> $ cat experience.log work history (CMT-GSC IIT-H & Acube AI)
+    ├── Projects.tsx           -> $ ls -la ./projects repository file explorer & live demo links
+    ├── Skills.tsx             -> $ ./skills --list expandable terminal tree (├── └──)
+    ├── Education.tsx          -> $ cat education.txt sysinfo dump for B.Tech AI
+    ├── Certifications.tsx     -> $ ls certifications/ verified certifications list
+    ├── ResumeSection.tsx      -> $ ./download_resume.sh PDF downloader and summary snapshot preview
+    ├── ArcadeSection.tsx     -> $ ./play_minigame.sh wrapper section with game selection tabs
+    ├── ArcadeGame.tsx        -> Canvas 2D Space Shooter mini-game (SYS.DEFENSE)
+    ├── DataMazeGame.tsx      -> Canvas 2D Cyber Network Runner mini-game (DATA MAZE)
+    ├── ContactSection.tsx     -> $ ./contact.sh direct links + $ send_message form with local storage persistence
+    ├── InteractiveTerminal.tsx -> Fixed bottom CLI shell supporting typed commands (help, play, datamaze, crt, clear, etc.)
+    └── Footer.tsx             -> $ exit session termination footer with scroll-to-top button
+
+
+3. DESIGN SYSTEM & RETRO TERMINAL PALETTE
+--------------------------------------------------------------------------------
+Primary Color Tokens:
+- Background Main: `#080808` (`var(--bg-main)`)
+- Background Card/Window: `#0D0D0D` (`var(--bg-card)`)
+- Terminal Green (Primary Accent): `#8AFF80` (`var(--term-green)`)
+- Terminal Green Muted: `#5FAF5F` (`var(--term-green-muted)`)
+- Amber (Secondary Accent): `#FFCC66` (`var(--term-amber)`)
+- Red (Alert/Crash Accent): `#FF6B6B` (`var(--term-red)`)
+- Cyan (System Override Accent): `#38BDF8` (`var(--term-cyan)`)
+- Border Gray: `#2A2A2A` (`var(--term-border)`)
+- Text Primary: `#E6E6E6` (`var(--text-primary)`)
+- Text Muted: `#777777` (`var(--term-gray)`)
+
+
+4. USER PROMPTS & REQUIREMENT HISTORY
+--------------------------------------------------------------------------------
+
+PROMPT 1: Mini-Game 1 Integration ("SYSTEM DEFENSE ARCADE")
+--------------------------------------------------
+Requirement: Add a small pixel-art space shooter mini-game inspired by Space Invaders to the portfolio.
+Constraints:
+- Inspect repository design system and architecture before making changes.
+- Reuse existing palette (#080808, #0D0D0D, #8AFF80, #FFCC66, #FF6B6B, #2A2A2A).
+- Programmatic pixel-art rendering on HTML5 Canvas (zero external game libraries).
+- Game states: READY ("Press SPACE or click PLAY") -> PLAYING -> GAME OVER -> RESTART.
+- Features: Score tracking, 3 lives, particle explosions, wave difficulty scaling, local high score.
+- Integration: Embedded in main window as section `07_arcade/`, added to navigation bar [7], and added CLI commands `arcade` / `play` in interactive terminal.
+
+PROMPT 2: Mini-Game 2 Integration ("DATA MAZE")
+--------------------------------------------------
+Requirement: Add a second mini-game inspired by classic arcade maze runners.
+Constraints:
+- Must NOT copy copyrighted Pac-Man characters, sprites, names, audio, or visual identity.
+- Original Concept: "DATA MAZE" — Cyber network data runner.
+- Player: Original glowing pixel "Data Node" cursor (#8AFF80).
+- Collectibles: Data Packets (#FFCC66 amber dots, +10 pts) & System Override Nodes (#38BDF8 cyan power-ups, +50 pts).
+- Enemies (Security Processes): 4 original entities — Trace (red scanner), Firewall (amber patrol), Malware (purple chaser), Process (blue random).
+- System Override Mode: 8-second invincibility/vulnerability state where enemies turn cyan (#38BDF8), allowing player to destroy them for +100 bonus pts.
+- Level Completion: Clearing all packets displays "DATASET SECURED // LEVEL COMPLETE" and advances to higher levels with faster enemies.
+- Tab Switcher: Update ArcadeSection.tsx with tabs [01. SYSTEM DEFENSE] & [02. DATA MAZE].
+- Integration: Add `datamaze` / `maze` CLI commands to interactive terminal.
+
+PROMPT 3: CLI Commands List Update
+--------------------------------------------------
+Requirement: Ensure `datamaze` is listed in the default CLI command log grid shown on initial page load in InteractiveTerminal.tsx.
+
+PROMPT 4: Webpage Initial Scroll Behavior Fix
+--------------------------------------------------
+Requirement: Ensure the portfolio opens from the top of the page (Hero section) by default when booting completes, instead of auto-scrolling to the bottom terminal.
+
+
+5. DETAILED IMPLEMENTATION RECORD OF CHANGES MADE
+--------------------------------------------------------------------------------
+
+A. Created `src/components/ArcadeGame.tsx` (System Defense Space Shooter)
+- Canvas 2D engine with 60 FPS `requestAnimationFrame` loop.
+- Programmatic 8x8 pixel matrix sprites for player ship, scout alien, fast alien, and heavy boss alien.
+- Particle system for explosions and thruster flickering.
+- Canvas screen shake on hit.
+- Score, wave progression, 3 lives system, and high score saved in `localStorage.getItem('yash_arcade_highscore')`.
+- Mobile touch controls (`[ ← ]`, `[ 🔥 FIRE ]`, `[ → ]`).
+
+B. Created `src/components/DataMazeGame.tsx` (Data Maze Cyber Runner)
+- Canvas 2D grid maze engine with 19x15 corridor tile layout.
+- Tile collision detection preventing wall clipping.
+- Smooth tile-to-tile interpolation for player & security processes.
+- Pathfinding AI for enemy types (Trace = distance heuristic, Firewall = corridor patrol, Malware = target chase, Process = random turn).
+- System Override power-up mode (8 seconds) with flashing cyan vulnerable enemy state and bonus scoring.
+- Level clearing logic (`DATASET SECURED`) resetting maze and scaling enemy speed.
+- Mobile 4-way D-Pad controls (`↑`, `↓`, `←`, `→`).
+
+C. Updated `src/components/ArcadeSection.tsx`
+- Transformed section into a dual-game arcade hub (`SYS.GAMES // BREAK_TIME`).
+- Added interactive tab selector buttons: `[ 01. SYSTEM DEFENSE ]` & `[ 02. DATA MAZE ]`.
+- Added custom window event listener (`arcade-tab-cmd`) so typing CLI commands switches the active tab automatically.
+
+D. Updated `src/components/Navigation.tsx`
+- Added directory item `07_arcade/` (labeled `arcade/`) and shifted contact to `08_contact/`.
+- Updated keyboard shortcut guide hint to `[Press 1-8 to navigate]`.
+
+E. Updated `src/components/TerminalWindow.tsx`
+- Embedded `<ArcadeSection />` into `<main>` between `<ResumeSection />` and `<ContactSection />`.
+
+F. Updated `src/components/InteractiveTerminal.tsx`
+- Added `datamaze`, `maze`, `data-maze`, `arcade`, `play`, `game`, `minigame` CLI commands.
+- Updated default CLI command list grid on initial load to highlight `datamaze`.
+- Used `isFirstRender` ref to prevent `scrollIntoView` from forcing page scroll to bottom on initial mount.
+
+G. Updated `src/App.tsx`
+- Added `handleBootComplete` callback that triggers `window.scrollTo(0, 0)` upon boot animation finish, ensuring the website opens smoothly from the top of the page.
+
+
+6. GAME MECHANICS & CONTROLS CHEATSHEET
+--------------------------------------------------------------------------------
+
+GAME 1: SYSTEM DEFENSE ARCADE
+- Objective: Destroy incoming alien invaders before they reach the bottom of the screen.
+- Scoring: Scout Alien (+10 pts), Fast Alien (+20 pts), Heavy Boss Alien (+50 pts).
+- Controls:
+  - Move Left: `A` or `Left Arrow` / Mobile `[ ← ]`
+  - Move Right: `D` or `Right Arrow` / Mobile `[ → ]`
+  - Shoot Weapon: `Space` / Mobile `[ 🔥 FIRE ]`
+  - Pause Game: `P` or `Esc`
+
+GAME 2: DATA MAZE
+- Objective: Collect all data packets in the network corridors while dodging security processes.
+- Scoring: Data Packet (+10 pts), System Override Node (+50 pts), Vulnerable Process (+100 pts), Level Clear (+500 pts).
+- System Override Mode: Collect cyan node to make security processes vulnerable for 8 seconds.
+- Controls:
+  - Navigate: `WASD` or `Arrow Keys` / Mobile D-Pad (`↑`, `↓`, `←`, `→`)
+  - Pause Game: `P` or `Esc`
+
+
+7. VERIFICATION & BUILD COMMANDS
+--------------------------------------------------------------------------------
+To run, lint, and build the project locally:
+
+# 1. Install dependencies
+npm install
+
+# 2. Run local development server
+npm run dev
+
+# 3. Perform Oxlint check
+npm run lint
+
+# 4. Perform TypeScript typecheck and build production bundle
+npm run build
+
+# 5. Preview production build locally
+npm run preview
+================================================================================

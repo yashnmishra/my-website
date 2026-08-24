@@ -41,7 +41,7 @@ File Layout:
 /src
 ├── components/
 │   ├── TerminalHeader.tsx     -> Window topbar controls (● ● ●), session info, CRT toggle
-│   ├── Navigation.tsx         -> Sticky directory links ($ ls) + 1-7 keyboard shortcuts
+│   ├── Navigation.tsx         -> Sticky directory links ($ ls) + 1-8 keyboard shortcuts
 │   ├── Hero.tsx               -> $ whoami profile, tagline, status tags, CTA buttons
 │   ├── About.tsx              -> $ cat about.txt editorial background & pillars
 │   ├── Experience.tsx         -> $ cat experience.log with 97%+ accuracy callouts
@@ -50,6 +50,9 @@ File Layout:
 │   ├── Education.tsx          -> $ cat education.txt sysinfo dump for B.Tech AI
 │   ├── Certifications.tsx     -> $ ls certifications/ package manager installed view
 │   ├── ResumeSection.tsx      -> $ ./download_resume.sh printable PDF downloader
+│   ├── ArcadeSection.tsx     -> $ ./play_minigame.sh wrapper with game tab switcher
+│   ├── ArcadeGame.tsx        -> Canvas 2D System Defense space shooter mini-game
+│   ├── DataMazeGame.tsx      -> Canvas 2D Data Maze cyber runner mini-game
 │   ├── ContactSection.tsx     -> $ ./contact.sh direct links + $ send_message form
 │   ├── InteractiveTerminal.tsx -> Docked CLI shell at bottom supporting typed commands
 │   ├── BootAnimation.tsx      -> Initial ./initialize.sh boot sequence
@@ -70,7 +73,8 @@ Press any of the following keys anywhere on the site to smooth-scroll:
 [4] -> Navigate to Skills ($ ./skills --list)
 [5] -> Navigate to Education ($ cat education.txt)
 [6] -> Navigate to Certifications ($ ls certifications/)
-[7] -> Navigate to Contact ($ ./contact.sh)
+[7] -> Navigate to Arcade ($ ./play_minigame.sh)
+[8] -> Navigate to Contact ($ ./contact.sh)
 [ESC] -> Skip initial terminal boot sequence animation
 
 
@@ -84,6 +88,8 @@ projects       -> Smooth scroll to Projects repository explorer
 skills         -> Smooth scroll to Skills tree
 education      -> Smooth scroll to Education sysinfo
 certifications -> Smooth scroll to Installed Certifications
+arcade / play  -> Smooth scroll to Arcade & launch System Defense
+datamaze / maze-> Smooth scroll to Arcade & launch Data Maze
 contact        -> Smooth scroll to Contact shell & message form
 resume         -> Open Resume downloader card
 crt            -> Toggle CRT scanlines on / off
