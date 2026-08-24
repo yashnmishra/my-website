@@ -1,35 +1,88 @@
 import React, { useState } from 'react';
 import { resumeData } from '../data/resume';
-import { Mail, Phone, MapPin, Send, CheckCircle2, Loader2 } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState<'idle' | 'transmitting' | 'success'>('idle');
+  const [status, setStatus] = useState<'idle' | 'transmitting' | 'success' | 'error'>('idle');
+  const [statusMessage, setStatusMessage] = useState<string>('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleInputChange = (field: 'name' | 'email' | 'message', value: string) => {
+    if (status === 'error') {
+      setStatus('idle');
+      setStatusMessage('');
+    }
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!name || !email || !message) {
+      setStatus('error');
+      setStatusMessage('All fields are required.');
+      return;
+    }
+
+    if (!emailRegex.test(email)) {
+      setStatus('error');
+      setStatusMessage('Please enter a valid email address.');
+      return;
+    }
 
     setStatus('transmitting');
-    setTimeout(() => {
+    setStatusMessage('');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.error || 'TRANSMISSION FAILED');
+      }
+
+      setStatus('success');
+      setStatusMessage('✓ MESSAGE TRANSMITTED SUCCESSFULLY');
+
       const newMessage = {
         id: Date.now(),
-        name: formData.name,
-        email: formData.email,
-        message: formData.message,
-        timestamp: new Date().toLocaleString()
+        name,
+        email,
+        message,
+        timestamp: new Date().toLocaleString(),
       };
       try {
         const existing = JSON.parse(localStorage.getItem('portfolio_sent_messages') || '[]');
         existing.push(newMessage);
         localStorage.setItem('portfolio_sent_messages', JSON.stringify(existing));
-        console.log('📬 [contact.sh] Message transmitted & saved to localStorage:', newMessage);
         window.dispatchEvent(new CustomEvent('portfolio-message-sent', { detail: newMessage }));
       } catch (err) {
         console.error('Error saving sent message:', err);
       }
-      setStatus('success');
-    }, 1200);
+
+      setFormData({ name: '', email: '', message: '' });
+    } catch (err) {
+      console.error('Contact transmission failed:', err);
+      setStatus('error');
+      setStatusMessage(err instanceof Error && err.message ? err.message : 'TRANSMISSION FAILED');
+    }
   };
 
   return (
@@ -125,11 +178,12 @@ export const ContactSection: React.FC = () => {
                 <div className="text-sm font-bold text-[#8AFF80]">$ send_message</div>
                 <div className="text-xs text-[#777777]">Connecting...</div>
                 <div className="text-sm text-[#E6E6E6] font-semibold text-glow-green">
-                  Message transmitted successfully.
+                  ✓ MESSAGE TRANSMITTED SUCCESSFULLY
                 </div>
                 <button
                   onClick={() => {
                     setStatus('idle');
+                    setStatusMessage('');
                     setFormData({ name: '', email: '', message: '' });
                   }}
                   className="mt-4 text-xs text-[#FFCC66] border border-[#FFCC66]/40 hover:border-[#FFCC66] px-3 py-1.5 rounded cursor-pointer transition-colors"
@@ -139,6 +193,13 @@ export const ContactSection: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-xs font-mono">
+                {status === 'error' && (
+                  <div className="bg-[#1A0A0A] border border-[#FF5555]/50 text-[#FF5555] rounded p-3 text-xs font-mono flex items-center gap-2">
+                    <AlertTriangle size={16} className="shrink-0" />
+                    <span>✕ TRANSMISSION FAILED{statusMessage ? `: ${statusMessage}` : ''}</span>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-[#FFCC66] mb-1 font-semibold">NAME:</label>
                   <input
@@ -146,7 +207,7 @@ export const ContactSection: React.FC = () => {
                     required
                     placeholder="Enter your name"
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => handleInputChange('name', e.target.value)}
                     className="w-full bg-[#080808] border border-[#2A2A2A] focus:border-[#8AFF80] rounded px-3 py-2 text-[#E6E6E6] outline-none transition-colors"
                   />
                 </div>
@@ -158,7 +219,7 @@ export const ContactSection: React.FC = () => {
                     required
                     placeholder="Enter your email address"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
                     className="w-full bg-[#080808] border border-[#2A2A2A] focus:border-[#8AFF80] rounded px-3 py-2 text-[#E6E6E6] outline-none transition-colors"
                   />
                 </div>
@@ -170,7 +231,7 @@ export const ContactSection: React.FC = () => {
                     required
                     placeholder="Type your message here..."
                     value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    onChange={(e) => handleInputChange('message', e.target.value)}
                     className="w-full bg-[#080808] border border-[#2A2A2A] focus:border-[#8AFF80] rounded px-3 py-2 text-[#E6E6E6] outline-none transition-colors resize-none"
                   ></textarea>
                 </div>
@@ -178,12 +239,17 @@ export const ContactSection: React.FC = () => {
                 <button
                   type="submit"
                   disabled={status === 'transmitting'}
-                  className="w-full py-2.5 rounded bg-[#8AFF80]/10 hover:bg-[#8AFF80]/20 border border-[#5FAF5F] text-[#8AFF80] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_12px_rgba(138,255,128,0.1)]"
+                  className="w-full py-2.5 rounded bg-[#8AFF80]/10 hover:bg-[#8AFF80]/20 border border-[#5FAF5F] text-[#8AFF80] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_12px_rgba(138,255,128,0.1)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {status === 'transmitting' ? (
                     <>
                       <Loader2 size={14} className="animate-spin text-[#8AFF80]" />
-                      <span>Connecting & Transmitting...</span>
+                      <span>[ TRANSMITTING... ]</span>
+                    </>
+                  ) : status === 'error' ? (
+                    <>
+                      <Send size={14} />
+                      <span>✕ TRANSMISSION FAILED</span>
                     </>
                   ) : (
                     <>
