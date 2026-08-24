@@ -1,20 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { Gamepad2, Terminal, ShieldAlert, Cpu, Volume2, VolumeX } from 'lucide-react';
+import { Gamepad2, Terminal, ShieldAlert, Cpu, Layers, Volume2, VolumeX } from 'lucide-react';
 import { ArcadeGame } from './ArcadeGame';
 import { DataMazeGame } from './DataMazeGame';
+import { BrickBreakerGame } from './BrickBreakerGame';
 import { isAudioMuted, toggleAudioMute } from '../utils/arcadeAudio';
 
 export const ArcadeSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'defense' | 'datamaze'>('defense');
+  const [activeTab, setActiveTab] = useState<'defense' | 'datamaze' | 'brickbreaker'>('defense');
   const [muted, setMuted] = useState(isAudioMuted());
 
   useEffect(() => {
     const handleTabCmd = (e: Event) => {
       const customEvt = e as CustomEvent;
-      if (customEvt.detail?.game === 'datamaze') {
+      const game = customEvt.detail?.game;
+      if (game === 'datamaze') {
         setActiveTab('datamaze');
-      } else if (customEvt.detail?.game === 'defense') {
+      } else if (game === 'defense') {
         setActiveTab('defense');
+      } else if (game === 'brickbreaker' || game === 'breakout' || game === 'brick') {
+        setActiveTab('brickbreaker');
       }
     };
 
@@ -86,7 +90,7 @@ export const ArcadeSection: React.FC = () => {
 
         {/* Tab Switcher Header Bar */}
         <div className="bg-[#0D0D0D] border border-[#2A2A2A] rounded-md p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#2A2A2A]/60 pb-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#2A2A2A]/60 pb-3">
             <div>
               <div className="inline-block text-[10px] text-[#8AFF80] border border-[#8AFF80]/30 bg-[#8AFF80]/10 px-2 py-0.5 rounded uppercase tracking-wider mb-1">
                 SYS.GAMES // BREAK_TIME
@@ -97,7 +101,7 @@ export const ArcadeSection: React.FC = () => {
             </div>
 
             {/* Game Selector Tabs */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setActiveTab('defense')}
                 className={`px-3 py-1.5 rounded text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${
@@ -121,25 +125,45 @@ export const ArcadeSection: React.FC = () => {
                 <Cpu size={14} />
                 <span>02. DATA MAZE</span>
               </button>
+
+              <button
+                onClick={() => setActiveTab('brickbreaker')}
+                className={`px-3 py-1.5 rounded text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                  activeTab === 'brickbreaker'
+                    ? 'border-[#FFCC66] text-[#FFCC66] bg-[#FFCC66]/10 shadow-[0_0_10px_rgba(255,204,102,0.15)]'
+                    : 'border-[#2A2A2A] text-[#777777] hover:text-[#E6E6E6] hover:border-[#FFCC66]'
+                }`}
+              >
+                <Layers size={14} />
+                <span>03. BRICK BREAKER</span>
+              </button>
             </div>
           </div>
 
           <p className="text-xs sm:text-sm text-[#777777] font-sans-body leading-relaxed">
             {activeTab === 'defense'
               ? 'Pilot your green vessel to defend the terminal node architecture from rogue packet invaders.'
-              : 'Navigate digital network corridors, harvest data packets, and activate system overrides to purge security processes.'}
+              : activeTab === 'datamaze'
+              ? 'Navigate digital network corridors, harvest data packets, and activate system overrides to purge security processes.'
+              : 'Control the deflector paddle, break security matrix blocks, harvest power-up modules, and purge system firewalls.'}
           </p>
         </div>
 
         {/* Selected Game Canvas Component */}
-        {activeTab === 'defense' ? <ArcadeGame /> : <DataMazeGame />}
+        {activeTab === 'defense' ? (
+          <ArcadeGame />
+        ) : activeTab === 'datamaze' ? (
+          <DataMazeGame />
+        ) : (
+          <BrickBreakerGame />
+        )}
 
         {/* Section Footer / Keyboard hint */}
         <div className="flex items-center justify-between text-[11px] text-[#777777] pt-1">
           <div className="flex items-center gap-1.5 flex-wrap">
             <Terminal size={12} className="text-[#8AFF80]" />
             <span>
-              Tip: Type <strong className="text-[#8AFF80]">play</strong> or <strong className="text-[#38BDF8]">datamaze</strong> in CLI terminal anytime.
+              Tip: Type <strong className="text-[#8AFF80]">play</strong>, <strong className="text-[#38BDF8]">datamaze</strong>, or <strong className="text-[#FFCC66]">brickbreaker</strong> in CLI terminal anytime.
             </span>
             <span className="text-[#FFCC66] border-l border-[#2A2A2A] pl-2">
               Press <kbd className="px-1 py-0.5 bg-[#1A1A1A] border border-[#333] rounded text-[10px] text-[#E6E6E6]">M</kbd> to toggle audio.

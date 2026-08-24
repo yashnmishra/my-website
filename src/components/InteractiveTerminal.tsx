@@ -32,6 +32,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
             <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
             <span>• <strong className="text-[#FFCC66]">arcade</strong></span>
             <span>• <strong className="text-[#38BDF8]">datamaze</strong></span>
+            <span>• <strong className="text-[#FFCC66]">brickbreaker</strong></span>
             <span>• <strong className="text-[#FFCC66]">contact</strong></span>
             <span>• <strong className="text-[#FFCC66]">messages</strong></span>
             <span>• <strong className="text-[#FFCC66]">resume</strong></span>
@@ -76,6 +77,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
               <span>• <strong className="text-[#FFCC66]">certifications</strong></span>
               <span>• <strong className="text-[#FFCC66]">arcade</strong></span>
               <span>• <strong className="text-[#38BDF8]">datamaze</strong></span>
+              <span>• <strong className="text-[#FFCC66]">brickbreaker</strong></span>
               <span>• <strong className="text-[#FFCC66]">contact</strong></span>
               <span>• <strong className="text-[#FFCC66]">messages</strong></span>
               <span>• <strong className="text-[#FFCC66]">resume</strong></span>
@@ -126,6 +128,13 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
         window.dispatchEvent(new CustomEvent('arcade-tab-cmd', { detail: { game: 'datamaze' } }));
         scrollToSection('arcade');
         output = <span className="text-[#38BDF8]">Launching Data Maze Mini-Game...</span>;
+        break;
+      case 'brickbreaker':
+      case 'breakout':
+      case 'brick':
+        window.dispatchEvent(new CustomEvent('arcade-tab-cmd', { detail: { game: 'brickbreaker' } }));
+        scrollToSection('arcade');
+        output = <span className="text-[#FFCC66]">Launching Brick Breaker Mini-Game...</span>;
         break;
       case 'contact':
         scrollToSection('contact');
