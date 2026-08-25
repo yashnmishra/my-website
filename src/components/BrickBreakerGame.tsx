@@ -199,9 +199,94 @@ export const BrickBreakerGame: React.FC = () => {
     }
   };
 
+  // Helper to generate procedural brick layouts for levels 6+ (lvlIndex >= 5)
+  const generateProceduralLayout = (lvlIndex: number): Array<{ row: number; col: number; type: 'STANDARD' | 'ARMORED' | 'SPECIAL' | 'BONUS' }> => {
+    const layout: Array<{ row: number; col: number; type: 'STANDARD' | 'ARMORED' | 'SPECIAL' | 'BONUS' }> = [];
+    const rows = Math.min(6, 4 + Math.floor((lvlIndex - 4) / 3));
+    const cols = 8;
+    const patternType = lvlIndex % 5;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        let include = false;
+        let type: 'STANDARD' | 'ARMORED' | 'SPECIAL' | 'BONUS' = 'STANDARD';
+
+        if (patternType === 0) {
+          // Full Matrix Defense with Center Core
+          include = true;
+          if (r === 0 || r === rows - 1) {
+            type = Math.random() < 0.4 ? 'ARMORED' : 'STANDARD';
+          } else if ((c === 3 || c === 4) && r === Math.floor(rows / 2)) {
+            type = 'SPECIAL';
+          } else if (c % 2 === r % 2) {
+            type = 'ARMORED';
+          } else if (Math.random() < 0.25) {
+            type = 'BONUS';
+          }
+        } else if (patternType === 1) {
+          // Diamond Matrix Core
+          const dist = Math.abs(c - 3.5) + Math.abs(r - Math.floor(rows / 2));
+          if (dist <= 3.5) {
+            include = true;
+            if (dist <= 1.5) {
+              type = 'SPECIAL';
+            } else if (dist <= 2.5) {
+              type = 'ARMORED';
+            } else {
+              type = Math.random() < 0.3 ? 'BONUS' : 'STANDARD';
+            }
+          }
+        } else if (patternType === 2) {
+          // Alternating Checkerboard Shield
+          if ((r + c) % 2 === 0) {
+            include = true;
+            if (r === 0) type = 'SPECIAL';
+            else if (r === 1) type = 'ARMORED';
+            else if (r % 2 === 1) type = 'BONUS';
+            else type = 'STANDARD';
+          }
+        } else if (patternType === 3) {
+          // Twin Wings Formation
+          if (c < 3 || c > 4 || r === 0) {
+            include = true;
+            if (c === 0 || c === 7) type = 'ARMORED';
+            else if (r === 0) type = 'SPECIAL';
+            else if (Math.random() < 0.25) type = 'BONUS';
+            else type = 'STANDARD';
+          }
+        } else {
+          // Heavy Sentinel Grid
+          if (r % 2 === 0 || c === 0 || c === 7 || c === 3 || c === 4) {
+            include = true;
+            if (r === 0) type = 'ARMORED';
+            else if (c === 3 || c === 4) type = 'SPECIAL';
+            else if (Math.random() < 0.3) type = 'BONUS';
+            else type = 'STANDARD';
+          }
+        }
+
+        if (include) {
+          layout.push({ row: r, col: c, type });
+        }
+      }
+    }
+
+    if (layout.length < 12) {
+      for (let c = 0; c < cols; c++) {
+        layout.push({ row: 0, col: c, type: c % 2 === 0 ? 'STANDARD' : 'BONUS' });
+      }
+    }
+
+    return layout;
+  };
+
   // Helper to build brick layout for a level
   const buildBricks = useCallback((lvlIndex: number): Brick[] => {
-    const layout = LEVEL_LAYOUTS[Math.min(lvlIndex, LEVEL_LAYOUTS.length - 1)];
+    const layout =
+      lvlIndex < LEVEL_LAYOUTS.length
+        ? LEVEL_LAYOUTS[lvlIndex]
+        : generateProceduralLayout(lvlIndex);
+
     const canvasW = 620;
     const cols = 8;
     const marginX = 30;
@@ -209,20 +294,30 @@ export const BrickBreakerGame: React.FC = () => {
     const brickH = 18;
     const startY = 45;
 
+    // Color palettes for endless level waves
+    const wavePalettes = [
+      { std: '#8AFF80', arm: '#38BDF8', spc: '#A78BFA' }, // Wave 1: Green / Cyan / Purple
+      { std: '#F472B6', arm: '#F59E0B', spc: '#10B981' }, // Wave 2: Pink / Amber / Emerald
+      { std: '#38BDF8', arm: '#818CF8', spc: '#F43F5E' }, // Wave 3: Sky / Indigo / Rose
+      { std: '#FBBF24', arm: '#EC4899', spc: '#06B6D4' }, // Wave 4: Yellow / Pink / Cyan
+      { std: '#34D399', arm: '#A78BFA', spc: '#FB923C' }, // Wave 5: Emerald / Purple / Orange
+    ];
+    const palette = wavePalettes[lvlIndex % wavePalettes.length];
+
     let idCounter = 1;
     return layout.map((item) => {
       let hp = 1;
       let points = 10;
-      let color = '#8AFF80'; // Green
+      let color = palette.std;
 
       if (item.type === 'ARMORED') {
-        hp = 2;
-        points = 25;
-        color = '#38BDF8'; // Cyan
+        hp = Math.min(4, 2 + Math.floor(lvlIndex / 5));
+        points = 25 * (1 + Math.floor(lvlIndex / 5));
+        color = palette.arm;
       } else if (item.type === 'SPECIAL') {
-        hp = 3;
-        points = 50;
-        color = '#A78BFA'; // Purple
+        hp = Math.min(5, 3 + Math.floor(lvlIndex / 4));
+        points = 50 * (1 + Math.floor(lvlIndex / 4));
+        color = palette.spc;
       } else if (item.type === 'BONUS') {
         hp = 1;
         points = 100;
@@ -568,17 +663,19 @@ export const BrickBreakerGame: React.FC = () => {
                   playVictorySound();
                   engine.state = 'LEVEL_COMPLETE';
                   setGameState('LEVEL_COMPLETE');
-                  engine.score += 500;
+                  const bonus = 500 + engine.level * 100;
+                  engine.score += bonus;
                   setScore(engine.score);
 
-                  if (engine.level >= 5) {
-                    engine.state = 'VICTORY';
-                    setGameState('VICTORY');
-                  } else {
-                    setTimeout(() => {
-                      initLevel(engine.level + 1, true);
-                    }, 1800);
+                  if (engine.score > highScore) {
+                    setHighScore(engine.score);
+                    localStorage.setItem('yash_brickbreaker_highscore', engine.score.toString());
+                    setIsNewHigh(true);
                   }
+
+                  setTimeout(() => {
+                    initLevel(engine.level + 1, true);
+                  }, 1800);
                 }
               } else {
                 // Brick damaged
@@ -652,6 +749,25 @@ export const BrickBreakerGame: React.FC = () => {
                 setScore(engine.score);
                 engine.bricks.splice(j, 1);
                 engine.remainingBricks -= 1;
+
+                if (engine.remainingBricks <= 0) {
+                  playVictorySound();
+                  engine.state = 'LEVEL_COMPLETE';
+                  setGameState('LEVEL_COMPLETE');
+                  const bonus = 500 + engine.level * 100;
+                  engine.score += bonus;
+                  setScore(engine.score);
+
+                  if (engine.score > highScore) {
+                    setHighScore(engine.score);
+                    localStorage.setItem('yash_brickbreaker_highscore', engine.score.toString());
+                    setIsNewHigh(true);
+                  }
+
+                  setTimeout(() => {
+                    initLevel(engine.level + 1, true);
+                  }, 1800);
+                }
               } else {
                 playHitSound();
               }
@@ -1030,11 +1146,20 @@ export const BrickBreakerGame: React.FC = () => {
 
         {/* LEVEL COMPLETE Overlay */}
         {gameState === 'LEVEL_COMPLETE' && (
-          <div className="absolute inset-0 bg-[#080808]/90 flex flex-col items-center justify-center p-6 text-center space-y-3">
-            <div className="text-xl font-bold text-[#8AFF80] tracking-widest animate-pulse">
-              LEVEL {level} CLEARED!
+          <div className="absolute inset-0 bg-[#080808]/90 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center space-y-3 border border-[#8AFF80]/30">
+            <div className="inline-flex items-center gap-1.5 text-[11px] text-[#FFCC66] border border-[#FFCC66]/40 bg-[#FFCC66]/10 px-2.5 py-0.5 rounded uppercase tracking-wider">
+              <Sparkles size={13} />
+              <span>{level % 5 === 0 ? 'MASTER MATRIX SECTOR PURGED' : 'SECURITY MATRIX CLEARED'}</span>
             </div>
-            <div className="text-xs text-[#FFCC66]">INITIALIZING NEXT MATRIX MODULE...</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#8AFF80] tracking-widest text-glow-green animate-pulse">
+              LEVEL {level.toString().padStart(2, '0')} CLEARED!
+            </div>
+            <div className="text-xs text-[#FFCC66] font-mono font-bold">
+              +{(500 + level * 100).toLocaleString()} WAVE BONUS PTS
+            </div>
+            <div className="text-xs text-[#777777] pt-1">
+              INITIALIZING MATRIX WAVE {(level + 1).toString().padStart(2, '0')}...
+            </div>
           </div>
         )}
 
