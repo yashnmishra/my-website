@@ -62,7 +62,6 @@ export interface ResumeData {
     location: string;
     graduatedYear: string;
     status: string;
-    metadata: Record<string, string>;
   };
   certifications: CertificationItem[];
 }
@@ -234,14 +233,7 @@ export const resumeData: ResumeData = {
     institution: "G H Raisoni College of Engineering and Management",
     location: "Nagpur, Maharashtra",
     graduatedYear: "2025",
-    status: "COMPLETED",
-    metadata: {
-      EDUCATION_STATUS: "COMPLETED",
-      DEGREE: "B.TECH",
-      FIELD: "ARTIFICIAL_INTELLIGENCE",
-      INSTITUTION: "G H RAISONI COLLEGE OF ENG & MGMT",
-      YEAR: "2025"
-    }
+    status: "COMPLETED"
   },
 
   certifications: [

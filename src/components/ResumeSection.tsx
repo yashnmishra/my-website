@@ -28,7 +28,7 @@ export const ResumeSection: React.FC = () => {
             </h2>
 
             <p className="text-xs text-[#777777] font-sans-body">
-              Verified resume containing all ML research at IIT-Hyderabad CMT-GSC, Acube AI internship, full-stack AI projects, and degree metadata.
+              Verified resume containing all ML research at IIT-Hyderabad CMT-GSC, Acube AI internship, and full-stack AI projects.
             </p>
           </div>
 
@@ -55,27 +55,20 @@ export const ResumeSection: React.FC = () => {
 
         {/* Collapsible Resume Snapshot Preview */}
         {showPreview && (
-          <div className="bg-[#080808] border border-[#2A2A2A] rounded-md p-6 space-y-4 text-xs font-mono text-[#E6E6E6]">
-            <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
-              <span className="text-[#8AFF80] font-bold">PREVIEW: YASH NAVIN MISHRA</span>
-              <span className="text-[#777777]">FORMAT: PDF / PRINTABLE</span>
+          <div className="bg-[#080808] border border-[#2A2A2A] rounded-md p-3.5 space-y-2 text-xs font-mono text-[#E6E6E6]">
+            <div className="flex items-center justify-between border-b border-[#1A1A1A] pb-2 text-[11px]">
+              <span className="text-[#8AFF80] font-bold">PREVIEW // HIGHLIGHTS</span>
+              <span className="text-[#777777]">PDF / PRINTABLE</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <strong className="text-[#FFCC66] block mb-1">EXPERIENCE HIGHLIGHTS</strong>
-                <ul className="space-y-1 text-[#777777]">
-                  <li>• Data Analyst at CMT-GSC (IIT-Hyderabad) - 97%+ Accuracy</li>
-                  <li>• Data Analysis Intern at Acube AI - 40% Query Resolution Reduction</li>
-                </ul>
-              </div>
-              <div>
-                <strong className="text-[#FFCC66] block mb-1">EDUCATION & TECH STACK</strong>
-                <ul className="space-y-1 text-[#777777]">
-                  <li>• B.Tech in Artificial Intelligence (2025)</li>
-                  <li>• Python, Scikit-learn, XGBoost, Azure AI, Docker, SQL, QGIS</li>
-                </ul>
-              </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-[#777777]">
+              <span><strong className="text-[#FFCC66]">CMT-GSC (IIT-H):</strong> 97%+ Acc ML</span>
+              <span className="text-[#2A2A2A]">•</span>
+              <span><strong className="text-[#FFCC66]">Acube AI:</strong> 40% Query Time Cut</span>
+              <span className="text-[#2A2A2A]">•</span>
+              <span><strong className="text-[#FFCC66]">Edu:</strong> B.Tech AI (2025)</span>
+              <span className="text-[#2A2A2A]">•</span>
+              <span><strong className="text-[#FFCC66]">Stack:</strong> Python, Scikit-learn, XGBoost, Azure AI, Docker</span>
             </div>
           </div>
         )}
