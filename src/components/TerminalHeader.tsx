@@ -11,7 +11,7 @@ export const TerminalHeader: React.FC<TerminalHeaderProps> = ({
   onToggleCRT,
 }) => {
   return (
-    <header className="bg-[#0D0D0D] border-b border-[#2A2A2A] px-4 py-2.5 flex items-center justify-between select-none sticky top-0 z-40 rounded-t-lg">
+    <header className="bg-[#0D0D0D] border-b border-[#2A2A2A] px-4 py-2.5 flex items-center justify-between select-none">
       {/* Upper Left Window Controls */}
       <div className="flex items-center gap-2">
         <span className="w-3 h-3 rounded-full bg-[#FF6B6B]/80 inline-block hover:opacity-100 transition-opacity cursor-pointer" title="Close Session"></span>

@@ -3,15 +3,11 @@ import { resumeData } from '../data/resume';
 import { FolderGit2, Download, Send, Sparkles } from 'lucide-react';
 import { DynamicAsciiPortrait } from './DynamicAsciiPortrait';
 import resumePdf from '../../assets/2026-resume.pdf';
+import { scrollToSection } from '../utils/smoothScroll';
 
 export const Hero: React.FC = () => {
   const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const yOffset = -80;
-      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+    scrollToSection(id);
   };
 
   return (

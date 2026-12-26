@@ -1,13 +1,10 @@
 import React from 'react';
 import { resumeData } from '../data/resume';
 import { ArrowUp } from 'lucide-react';
+import { scrollToTop } from '../utils/smoothScroll';
 
 
 export const Footer: React.FC = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
     <footer className="py-8 px-4 sm:px-8 border-t border-[#2A2A2A] bg-[#080808] font-mono text-xs text-[#777777]">
       <div className="max-w-4xl mx-auto space-y-4">

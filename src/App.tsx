@@ -36,9 +36,7 @@ export function App() {
       {isBooting ? (
         <BootAnimation onComplete={handleBootComplete} />
       ) : (
-        <div className="p-0 md:p-4 lg:p-6 min-h-screen flex justify-center items-start relative z-10">
-          <TerminalWindow crtEnabled={crtEnabled} onToggleCRT={toggleCRT} />
-        </div>
+        <TerminalWindow crtEnabled={crtEnabled} onToggleCRT={toggleCRT} />
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Terminal as TerminalIcon, CornerDownLeft, Trash2, ChevronUp, ChevronDown } from 'lucide-react';
 import resumePdf from '../../assets/2026-resume.pdf';
 import { toggleAudioMute } from '../utils/arcadeAudio';
+import { scrollToSection } from '../utils/smoothScroll';
 
 interface InteractiveTerminalProps {
   onToggleCRT: () => void;
@@ -50,15 +51,6 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
   ]);
 
   const endRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const yOffset = -80;
-      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  };
 
   const executeCommand = (cmd: string) => {
     const trimmed = cmd.trim().toLowerCase();
@@ -332,7 +324,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
   }, [logs]);
 
   return (
-    <div className="sticky bottom-0 z-40 bg-[#0D0D0D] border-t border-[#2A2A2A] shadow-2xl font-mono">
+    <div className="bg-[#0D0D0D] border-t border-[#2A2A2A] shadow-2xl font-mono">
       {/* CLI Header bar */}
       <div className="flex items-center justify-between px-4 py-2 bg-[#080808] border-b border-[#2A2A2A] text-xs select-none">
         <div className="flex items-center gap-2 text-[#8AFF80]">
@@ -360,7 +352,10 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({ onTogg
 
       {/* CLI Console Output & Input Area */}
       {isExpanded && (
-        <div className="p-4 space-y-3 max-h-48 overflow-y-auto font-mono text-xs bg-[#0D0D0D]">
+        <div
+          data-lenis-prevent
+          className="p-4 space-y-3 max-h-48 overflow-y-auto font-mono text-xs bg-[#0D0D0D]"
+        >
           {logs.map((log) => (
             <div key={log.id} className="space-y-1">
               <div className="flex items-center gap-2 text-[#777777]">

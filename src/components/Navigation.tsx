@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useGSAP, ScrollTrigger, scrollToSection } from '../utils/smoothScroll';
 
 interface NavItem {
   key: string;
@@ -21,14 +22,9 @@ const navItems: NavItem[] = [
 export const Navigation: React.FC = () => {
   const [activeSection, setActiveSection] = useState('about');
 
-  const scrollToSection = (id: string) => {
+  const handleNavigate = (id: string) => {
     setActiveSection(id);
-    const element = document.getElementById(id);
-    if (element) {
-      const yOffset = -80;
-      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+    scrollToSection(id);
   };
 
   useEffect(() => {
@@ -43,38 +39,38 @@ export const Navigation: React.FC = () => {
 
       const match = navItems.find((item) => item.key === e.key);
       if (match) {
+        setActiveSection(match.id);
         scrollToSection(match.id);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
 
-    // ScrollSpy observer
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + 200;
-      for (const item of navItems) {
-        const el = document.getElementById(item.id);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(item.id);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
+  // ScrollSpy powered by GSAP ScrollTrigger (matches top-to-bottom section order)
+  useGSAP(() => {
+    navItems.forEach((item) => {
+      const el = document.getElementById(item.id);
+      if (!el) return;
+
+      ScrollTrigger.create({
+        id: `nav-spy-${item.id}`,
+        trigger: el,
+        start: 'top 35%',
+        end: 'bottom 35%',
+        refreshPriority: -1,
+        onEnter: () => setActiveSection(item.id),
+        onEnterBack: () => setActiveSection(item.id),
+      });
+    });
+  }, []);
+
   return (
-    <nav className="bg-[#0D0D0D]/90 backdrop-blur border-b border-[#2A2A2A] px-4 py-3 sticky top-[42px] z-30 font-mono text-xs">
+    <nav className="bg-[#0D0D0D]/90 backdrop-blur border-b border-[#2A2A2A] px-4 py-3 font-mono text-xs">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         {/* Directory Prompt */}
         <div className="flex items-center gap-2 shrink-0">
@@ -89,7 +85,7 @@ export const Navigation: React.FC = () => {
             return (
               <button
                 key={item.id}
-                onClick={() => scrollToSection(item.id)}
+                onClick={() => handleNavigate(item.id)}
                 className={`px-2 py-1 rounded transition-all cursor-pointer flex items-center gap-1 border ${
                   isActive
                     ? 'border-[#5FAF5F] text-[#8AFF80] bg-[#8AFF80]/10 font-medium shadow-[0_0_8px_rgba(138,255,128,0.1)]'
